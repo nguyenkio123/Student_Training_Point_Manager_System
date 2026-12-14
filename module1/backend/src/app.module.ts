@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from '@/modules/auth/auth.module';
 import { DashboardModule } from '@/modules/dashboard/dashboard.module';
+import { HealthModule } from '@/modules/health/health.module';
 import { PermissionsModule } from '@/modules/permissions/permissions.module';
 import { PrismaModule } from '@/modules/prisma/prisma.module';
 import { ProfileModule } from '@/modules/profile/profile.module';
@@ -20,6 +21,7 @@ import { UsersModule } from '@/modules/users/users.module';
     AuthModule,
     ProfileModule,
     DashboardModule,
+    HealthModule,
   ],
 })
 export class AppModule {}

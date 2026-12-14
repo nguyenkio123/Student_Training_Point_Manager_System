@@ -21,6 +21,9 @@ const DEMO_ACCOUNTS = [
   { role: 'STUDENT', email: 'student@system.edu.vn', pass: 'Student@123' },
 ] as const;
 
+const SHOW_DEMO_ACCOUNTS =
+  process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS !== 'false';
+
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -167,39 +170,41 @@ export function LoginForm() {
         </Button>
       </form>
 
-      <div className="rounded-xl border bg-muted/40 p-3.5 space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-medium text-muted-foreground">
-            {t('auth.demoAccounts')}
-          </p>
-          <Badge variant="outline" className="text-[11px]">
-            {t('auth.useAccount')}
-          </Badge>
-        </div>
+      {SHOW_DEMO_ACCOUNTS && (
+        <div className="rounded-xl border bg-muted/40 p-3.5 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground">
+              {t('auth.demoAccounts')}
+            </p>
+            <Badge variant="outline" className="text-[11px]">
+              {t('auth.useAccount')}
+            </Badge>
+          </div>
 
-        <div className="grid grid-cols-3 gap-2">
-          {DEMO_ACCOUNTS.map((acc) => {
-            const active = currentIdentifier.toLowerCase() === acc.email;
-            return (
-              <button
-                key={acc.role}
-                type="button"
-                onClick={() => handleQuickFill(acc.email, acc.pass)}
-                className={
-                  active
-                    ? 'cursor-pointer rounded-lg border border-primary bg-primary/10 px-2.5 py-2 text-left transition-colors'
-                    : 'cursor-pointer rounded-lg border bg-card px-2.5 py-2 text-left transition-colors hover:border-primary/40 hover:bg-muted/60'
-                }
-              >
-                <p className="text-xs font-semibold text-foreground">{acc.role}</p>
-                <p className="truncate font-mono text-[11px] text-muted-foreground">
-                  {acc.email.split('@')[0]}
-                </p>
-              </button>
-            );
-          })}
+          <div className="grid grid-cols-3 gap-2">
+            {DEMO_ACCOUNTS.map((acc) => {
+              const active = currentIdentifier.toLowerCase() === acc.email;
+              return (
+                <button
+                  key={acc.role}
+                  type="button"
+                  onClick={() => handleQuickFill(acc.email, acc.pass)}
+                  className={
+                    active
+                      ? 'cursor-pointer rounded-lg border border-primary bg-primary/10 px-2.5 py-2 text-left transition-colors'
+                      : 'cursor-pointer rounded-lg border bg-card px-2.5 py-2 text-left transition-colors hover:border-primary/40 hover:bg-muted/60'
+                  }
+                >
+                  <p className="text-xs font-semibold text-foreground">{acc.role}</p>
+                  <p className="truncate font-mono text-[11px] text-muted-foreground">
+                    {acc.email.split('@')[0]}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
