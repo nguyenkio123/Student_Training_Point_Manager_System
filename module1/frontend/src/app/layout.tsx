@@ -1,4 +1,3 @@
-import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
@@ -18,11 +17,6 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ['400', '500', '600'],
   display: 'swap',
 });
-
-export const metadata: Metadata = {
-  title: 'Student Training Point Portal',
-  description: 'Module 1 — Authentication, Profile & Authorization Management',
-};
 
 export default async function RootLayout({
   children,
