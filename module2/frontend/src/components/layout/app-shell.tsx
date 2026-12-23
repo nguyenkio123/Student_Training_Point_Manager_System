@@ -145,6 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="px-4">
         <Link
           href="/dashboard"
+          prefetch={false}
           onClick={() => setMobileOpen(false)}
           className="flex items-center gap-2.5 font-semibold tracking-tight"
         >
@@ -177,6 +178,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
                   'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
@@ -205,6 +207,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={false}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
                     'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
@@ -254,6 +257,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="px-3">
         <Link
           href="/profile"
+          prefetch={false}
           onClick={() => setMobileOpen(false)}
           className="flex items-center gap-2.5 rounded-xl border bg-card p-2.5 transition-colors hover:bg-muted/60"
         >

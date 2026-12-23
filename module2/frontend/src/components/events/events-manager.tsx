@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   CalendarDays,
@@ -90,7 +90,14 @@ export function EventsManager({ initialEvents, initialMeta, eventMeta }: EventsM
   const [editingEvent, setEditingEvent] = useState<EventDTO | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<EventDTO | null>(null);
 
+  const isFirstFetchRef = useRef(true);
+  const isFirstSearchRef = useRef(true);
+
   useEffect(() => {
+    if (isFirstSearchRef.current) {
+      isFirstSearchRef.current = false;
+      return;
+    }
     const timer = setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
       setPage(1);
@@ -126,6 +133,10 @@ export function EventsManager({ initialEvents, initialMeta, eventMeta }: EventsM
   }, [debouncedSearch, categoryFilter, timeFilter, page, initialMeta.pageSize, t]);
 
   useEffect(() => {
+    if (isFirstFetchRef.current) {
+      isFirstFetchRef.current = false;
+      return;
+    }
     fetchEvents();
   }, [fetchEvents]);
 
@@ -283,10 +294,10 @@ export function EventsManager({ initialEvents, initialMeta, eventMeta }: EventsM
                 <TableRow className="bg-muted/40 hover:bg-muted/40">
                   <TableHead>{t('events.eventCol')}</TableHead>
                   <TableHead className="hidden md:table-cell">{t('events.categoryCol')}</TableHead>
-                  <TableHead>{t('events.timeCol')}</TableHead>
-                  <TableHead>{t('events.slotsCol')}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{t('events.timeCol')}</TableHead>
+                  <TableHead className="hidden md:table-cell">{t('events.slotsCol')}</TableHead>
                   <TableHead>{t('events.statusCol')}</TableHead>
-                  <TableHead>{t('events.registrationCol')}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{t('events.registrationCol')}</TableHead>
                   <TableHead className="text-right">{t('common.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -327,11 +338,11 @@ export function EventsManager({ initialEvents, initialMeta, eventMeta }: EventsM
                       <TableCell className="hidden text-sm md:table-cell">
                         {categoryName(row.category.code, row.category.name)}
                       </TableCell>
-                      <TableCell className="text-xs">
+                      <TableCell className="hidden text-xs sm:table-cell">
                         <div>{formatDateTime(row.startTime)}</div>
                         <div className="text-muted-foreground">→ {formatDateTime(row.endTime)}</div>
                       </TableCell>
-                      <TableCell className="text-sm tabular-nums">
+                      <TableCell className="hidden text-sm tabular-nums md:table-cell">
                         {row.maxParticipants === null
                           ? `${row.registeredCount} / ${t('events.unlimited')}`
                           : `${row.registeredCount} / ${row.maxParticipants}`}
@@ -339,7 +350,7 @@ export function EventsManager({ initialEvents, initialMeta, eventMeta }: EventsM
                       <TableCell>
                         <TimeStatusBadge status={row.timeStatus} />
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden sm:table-cell">
                         {row.myRegistration ? (
                           <ResultBadge result={row.myRegistration.result} />
                         ) : (

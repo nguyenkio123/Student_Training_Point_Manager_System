@@ -76,10 +76,10 @@ export function MyRegistrations({ registrations }: { registrations: Registration
                 <TableRow className="bg-muted/40 hover:bg-muted/40">
                   <TableHead>{t('events.eventCol')}</TableHead>
                   <TableHead className="hidden md:table-cell">{t('events.categoryCol')}</TableHead>
-                  <TableHead>{t('events.timeCol')}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{t('events.timeCol')}</TableHead>
                   <TableHead className="hidden md:table-cell">{t('events.typeCol')}</TableHead>
                   <TableHead>{t('events.resultCol')}</TableHead>
-                  <TableHead>{t('events.pointsCol')}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{t('events.pointsCol')}</TableHead>
                   <TableHead className="text-right">{t('common.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -109,12 +109,12 @@ export function MyRegistrations({ registrations }: { registrations: Registration
                           <div className="text-xs text-muted-foreground">{r.event.semester}</div>
                         </TableCell>
                         <TableCell className="hidden text-sm md:table-cell">{categoryName(r.event.categoryCode, r.event.categoryName)}</TableCell>
-                        <TableCell className="text-xs">{formatDateTime(r.event.startTime)}</TableCell>
+                        <TableCell className="hidden text-xs sm:table-cell">{formatDateTime(r.event.startTime)}</TableCell>
                         <TableCell className="hidden text-sm md:table-cell">{typeName(r.participationType.code, r.participationType.name)}</TableCell>
                         <TableCell>
                           <ResultBadge result={r.result} />
                         </TableCell>
-                        <TableCell className="tabular-nums">{r.points ?? '—'}</TableCell>
+                        <TableCell className="hidden tabular-nums sm:table-cell">{r.points ?? '—'}</TableCell>
                         <TableCell className="text-right">
                           {canCancel && (
                             <Button
