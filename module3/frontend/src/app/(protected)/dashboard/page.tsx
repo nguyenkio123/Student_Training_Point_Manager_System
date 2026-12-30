@@ -24,7 +24,6 @@ import {
   getCurrentUser,
 } from '@/lib/api/server';
 import {
-  PERMISSION_CATALOG,
   PERMISSIONS,
   hasRequiredPermissions,
 } from '@/lib/rbac/permissions';
@@ -75,19 +74,9 @@ export default async function DashboardPage() {
           <h1 className="text-2xl font-semibold tracking-tight">
             {t('dashboard.welcome', { name: user.fullName })}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            {t('dashboard.module1Ready')}
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">{user.role.name}</Badge>
-          <Badge variant="info" className="tabular-nums">
-            {t('dashboard.permissionCoverage', {
-              granted: user.permissions.length,
-              total: PERMISSION_CATALOG.length,
-            })}
-          </Badge>
           <Button
             render={<Link href="/profile" />}
             nativeButton={false}
