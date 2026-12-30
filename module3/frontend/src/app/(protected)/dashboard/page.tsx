@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import {
-  ArrowRight,
   Lock,
   ShieldCheck,
   UserCheck,
   UserCog,
   Users,
 } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { EventBanners } from '@/components/dashboard/event-banners';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,15 +18,16 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { fetchDashboardStats, getCurrentUser } from '@/lib/api/server';
+import {
+  fetchDashboardStats,
+  fetchEventsServer,
+  getCurrentUser,
+} from '@/lib/api/server';
 import {
   PERMISSION_CATALOG,
-  PERMISSION_GROUPS,
   PERMISSIONS,
   hasRequiredPermissions,
 } from '@/lib/rbac/permissions';
-
-const MODULE_ORDER = ['module1', 'module2', 'module3', 'module4'] as const;
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
@@ -34,23 +35,24 @@ export default async function DashboardPage() {
     redirect('/login');
   }
 
-  const t = await getTranslations();
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const canViewAdminStats = hasRequiredPermissions(
     user.permissions,
     [PERMISSIONS.USERS_READ, PERMISSIONS.ROLES_READ],
     'any'
   );
-  const canManageUsers = hasRequiredPermissions(
+  const canReadEvents = hasRequiredPermissions(
     user.permissions,
-    PERMISSIONS.USERS_READ
-  );
-  const canManageRoles = hasRequiredPermissions(
-    user.permissions,
-    PERMISSIONS.ROLES_READ
+    PERMISSIONS.EVENTS_READ
   );
 
-  const stats = canViewAdminStats ? await fetchDashboardStats() : null;
-  const userPermissionSet = new Set(user.permissions);
+  const [stats, eventsResult] = await Promise.all([
+    canViewAdminStats ? fetchDashboardStats() : Promise.resolve(null),
+    canReadEvents
+      ? fetchEventsServer({ page: 1, pageSize: 6 }).catch(() => null)
+      : Promise.resolve(null),
+  ]);
+  const latestEvents = eventsResult?.items ?? [];
 
   const activeRate =
     stats && stats.totalUsers > 0
@@ -225,98 +227,7 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-3 lg:col-span-5">
-          <h2 className="text-base font-semibold">{t('dashboard.quickActions')}</h2>
-          <div className="divide-y rounded-xl border bg-card">
-            <Link
-              href="/profile"
-              className="flex items-center justify-between gap-4 p-4 transition-colors hover:bg-muted/40"
-            >
-              <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <UserCog className="size-4" />
-                </span>
-                <div>
-                  <p className="text-sm font-medium">{t('dashboard.goProfile')}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {t('dashboard.goProfileDesc')}
-                  </p>
-                </div>
-              </div>
-              <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
-            </Link>
-
-            {canManageUsers && (
-              <Link
-                href="/admin/users"
-                className="flex items-center justify-between gap-4 p-4 transition-colors hover:bg-muted/40"
-              >
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/12 text-blue-700 dark:text-blue-300">
-                    <Users className="size-4" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-medium">{t('dashboard.goUsers')}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {t('dashboard.goUsersDesc')}
-                    </p>
-                  </div>
-                </div>
-                <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
-              </Link>
-            )}
-
-            {canManageRoles && (
-              <Link
-                href="/admin/roles"
-                className="flex items-center justify-between gap-4 p-4 transition-colors hover:bg-muted/40"
-              >
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-800 dark:text-amber-300">
-                    <ShieldCheck className="size-4" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-medium">{t('dashboard.goRoles')}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {t('dashboard.goRolesDesc')}
-                    </p>
-                  </div>
-                </div>
-                <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
-              </Link>
-            )}
-          </div>
-        </div>
-
-        <div className="space-y-3 lg:col-span-7">
-          <h2 className="text-base font-semibold">{t('dashboard.myPermissions')}</h2>
-          <Card>
-            <CardContent className="space-y-4 pt-5">
-              {MODULE_ORDER.map((modKey) => {
-                const perms = PERMISSION_GROUPS[modKey].filter((p) =>
-                  userPermissionSet.has(p.code)
-                );
-                if (perms.length === 0) return null;
-                return (
-                  <div key={modKey} className="space-y-2">
-                    <p className="text-xs font-medium text-muted-foreground">
-                      {t(`permissions.${modKey}`)}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {perms.map((p) => (
-                        <Badge key={p.code} variant="outline" className="font-normal">
-                          {t(`permissions.items.${p.labelKey}`)}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+      {canReadEvents && <EventBanners events={latestEvents} locale={locale} />}
     </div>
   );
 }

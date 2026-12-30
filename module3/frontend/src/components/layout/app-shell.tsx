@@ -136,15 +136,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user, hasPermission, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const visibleModule1Nav = MODULE_1_NAV.filter(
-    (item) => !item.permission || hasPermission(item.permission)
-  );
-  const visibleModule2Nav = MODULE_2_NAV.filter(
-    (item) => !item.permission || hasPermission(item.permission)
-  );
-  const visibleModule3Nav = MODULE_3_NAV.filter(
-    (item) => !item.permission || hasPermission(item.permission)
-  );
+  const visibleNav = [
+    ...MODULE_1_NAV,
+    ...MODULE_2_NAV,
+    ...MODULE_3_NAV,
+  ].filter((item) => !item.permission || hasPermission(item.permission));
   const visibleRoadmapNav = ROADMAP_NAV.filter((item) =>
     hasPermission(item.permission)
   );
@@ -190,121 +186,49 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <Separator />
 
-      <div className="flex-1 space-y-6 overflow-y-auto px-3 py-1">
-        <div className="space-y-1">
-          <p className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            {tNav('module1Section')}
-          </p>
-          {visibleModule1Nav.map((item) => {
-            const Icon = item.icon;
-            const active =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch={false}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
-                  active
-                    ? 'bg-primary text-primary-foreground shadow-xs'
-                    : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
-                )}
-              >
+      <div className="flex-1 space-y-1 overflow-y-auto px-3 py-1">
+        {visibleNav.map((item) => {
+          const Icon = item.icon;
+          const active =
+            pathname === item.href || pathname.startsWith(`${item.href}/`);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              prefetch={false}
+              onClick={() => setMobileOpen(false)}
+              className={cn(
+                'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
+                active
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+              )}
+            >
+              <Icon className="size-4 shrink-0" />
+              <span>{item.label ?? tNav(item.labelKey!)}</span>
+            </Link>
+          );
+        })}
+
+        {visibleRoadmapNav.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.labelKey}
+              aria-disabled="true"
+              className="flex cursor-not-allowed items-center justify-between rounded-lg px-2.5 py-2 text-sm text-muted-foreground/75"
+              title={tNav('comingSoon')}
+            >
+              <span className="flex items-center gap-2.5">
                 <Icon className="size-4 shrink-0" />
-                <span>{item.label ?? tNav(item.labelKey!)}</span>
-              </Link>
-            );
-          })}
-        </div>
-
-        {visibleModule2Nav.length > 0 && (
-          <div className="space-y-1">
-            <p className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              {tNav('module2Section')}
-            </p>
-            {visibleModule2Nav.map((item) => {
-              const Icon = item.icon;
-              const active =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch={false}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
-                    active
-                      ? 'bg-primary text-primary-foreground shadow-xs'
-                      : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
-                  )}
-                >
-                  <Icon className="size-4 shrink-0" />
-                  <span>{item.label ?? tNav(item.labelKey!)}</span>
-                </Link>
-              );
-            })}
-          </div>
-        )}
-
-        {visibleModule3Nav.length > 0 && (
-          <div className="space-y-1">
-            <p className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              MODULE 3 — ĐIỂM RÈN LUYỆN
-            </p>
-            {visibleModule3Nav.map((item) => {
-              const Icon = item.icon;
-              const active =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch={false}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
-                    active
-                      ? 'bg-primary text-primary-foreground shadow-xs'
-                      : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
-                  )}
-                >
-                  <Icon className="size-4 shrink-0" />
-                  <span>{item.label ?? tNav(item.labelKey!)}</span>
-                </Link>
-              );
-            })}
-          </div>
-        )}
-
-        {visibleRoadmapNav.length > 0 && (
-          <div className="space-y-1">
-            <p className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              LỘ TRÌNH MODULE 4
-            </p>
-            {visibleRoadmapNav.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.labelKey}
-                  aria-disabled="true"
-                  className="flex cursor-not-allowed items-center justify-between rounded-lg px-2.5 py-2 text-sm text-muted-foreground/75"
-                  title={tNav('comingSoon')}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Icon className="size-4 shrink-0" />
-                    <span>{tNav(item.labelKey)}</span>
-                  </span>
-                  <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-mono">
-                    {item.moduleTag}
-                  </Badge>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                <span>{tNav(item.labelKey)}</span>
+              </span>
+              <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-mono">
+                {item.moduleTag}
+              </Badge>
+            </div>
+          );
+        })}
       </div>
 
       <Separator />
