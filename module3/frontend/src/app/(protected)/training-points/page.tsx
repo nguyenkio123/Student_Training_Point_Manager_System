@@ -7,6 +7,31 @@ import { PERMISSIONS } from '@/lib/rbac/permissions';
 import { calculateTrainingPointsSchema } from '@/lib/validations/module3.schema';
 import type { TrainingPointSummaryItem } from '@/types/module3';
 
+interface MyTrainingPointsData {
+  student?: {
+    id?: string;
+    studentCode?: string | null;
+    fullName?: string | null;
+    email?: string | null;
+    faculty?: string | null;
+    className?: string | null;
+  };
+  semester?: string;
+  semesters?: string[];
+  totalPoints?: number;
+  bySemester?: Array<{ semester: string; totalPoints: number }>;
+  byCategory?: Array<{ categoryCode?: string; categoryName?: string; name?: string; totalPoints?: number; points?: number }>;
+  records?: Array<{
+    id?: string;
+    eventTitle?: string;
+    title?: string;
+    categoryName?: string;
+    semester?: string;
+    points?: number;
+    awardedAt?: string;
+  }>;
+}
+
 export default function TrainingPointsPage() {
   const { user, hasPermission } = useAuth();
   const canViewAllSummaries = user.baseRole !== 'student';
@@ -15,7 +40,7 @@ export default function TrainingPointsPage() {
   const [semester, setSemester] = useState('');
   const [calcSemester, setCalcSemester] = useState('2026-1');
   const [summaries, setSummaries] = useState<TrainingPointSummaryItem[]>([]);
-  const [myPoints, setMyPoints] = useState<unknown>(null);
+  const [myPoints, setMyPoints] = useState<MyTrainingPointsData | null>(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
@@ -23,7 +48,7 @@ export default function TrainingPointsPage() {
     try {
       setError('');
       const meRes = await trainingPointsApi.getMine(semester || undefined);
-      setMyPoints(meRes.data);
+      setMyPoints((meRes.data ?? null) as MyTrainingPointsData | null);
 
       if (canViewAllSummaries) {
         const summaryRes = await trainingPointsApi.listSummary({
@@ -75,9 +100,104 @@ export default function TrainingPointsPage() {
           <button className="rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground" type="submit">Tính điểm</button>
         </form>
       )}
-      <div className="rounded-lg border p-4">
-        <h2 className="mb-2 font-medium">Điểm cá nhân của tôi</h2>
-        <pre className="overflow-auto rounded bg-muted p-3 text-xs">{JSON.stringify(myPoints, null, 2)}</pre>
+      <div className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-xl border bg-card p-5 sm:col-span-2">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Thông tin sinh viên
+            </p>
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h2 className="text-lg font-semibold">
+                {myPoints?.student?.fullName ?? user.fullName}
+              </h2>
+              {myPoints?.student?.studentCode && (
+                <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
+                  {myPoints.student.studentCode}
+                </span>
+              )}
+            </div>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+              <span>{myPoints?.student?.email ?? user.email}</span>
+              {(myPoints?.student?.faculty || myPoints?.student?.className) && (
+                <span>
+                  {[myPoints?.student?.faculty, myPoints?.student?.className]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-xl border bg-card p-5">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Tổng điểm rèn luyện
+            </p>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-4xl font-bold tabular-nums text-primary">
+                {myPoints?.totalPoints ?? 0}
+              </span>
+              <span className="text-sm text-muted-foreground">điểm</span>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Học kỳ: {myPoints?.semester && myPoints.semester !== 'all' ? myPoints.semester : 'Tất cả'}
+            </p>
+          </div>
+        </div>
+
+        {(myPoints?.byCategory?.length ?? 0) > 0 && (
+          <div className="rounded-xl border bg-card p-5">
+            <h3 className="mb-3 text-sm font-semibold">Điểm theo danh mục</h3>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {myPoints!.byCategory!.map((cat, idx) => (
+                <div
+                  key={cat.categoryCode ?? idx}
+                  className="flex items-center justify-between rounded-lg border bg-muted/30 px-3.5 py-2.5 text-sm"
+                >
+                  <span className="truncate">{cat.categoryName ?? cat.name ?? cat.categoryCode ?? 'Danh mục'}</span>
+                  <span className="ml-2 font-semibold tabular-nums text-primary">
+                    {cat.totalPoints ?? cat.points ?? 0}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="overflow-x-auto rounded-xl border bg-card">
+          <div className="border-b px-5 py-3.5">
+            <h3 className="text-sm font-semibold">Lịch sử cộng điểm</h3>
+          </div>
+          <table className="w-full text-sm">
+            <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+              <tr>
+                <th className="p-3.5">Sự kiện</th>
+                <th className="hidden p-3.5 sm:table-cell">Danh mục</th>
+                <th className="hidden p-3.5 sm:table-cell">Học kỳ</th>
+                <th className="p-3.5 text-right">Điểm</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(myPoints?.records?.length ?? 0) === 0 ? (
+                <tr>
+                  <td colSpan={4} className="p-8 text-center text-sm text-muted-foreground">
+                    Chưa có lịch sử điểm rèn luyện nào.
+                  </td>
+                </tr>
+              ) : (
+                myPoints!.records!.map((rec, idx) => (
+                  <tr key={rec.id ?? idx} className="border-b last:border-0">
+                    <td className="p-3.5 font-medium">{rec.eventTitle ?? rec.title ?? '—'}</td>
+                    <td className="hidden p-3.5 text-muted-foreground sm:table-cell">{rec.categoryName ?? '—'}</td>
+                    <td className="hidden p-3.5 text-muted-foreground sm:table-cell">{rec.semester ?? '—'}</td>
+                    <td className="p-3.5 text-right font-semibold tabular-nums text-primary">
+                      +{rec.points ?? 0}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
       {canViewAllSummaries && (
         <div className="rounded-lg border">
